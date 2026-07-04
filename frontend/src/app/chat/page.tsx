@@ -17,7 +17,6 @@ export default function ChatPage() {
 
   return (
     <div className="flex-1 flex overflow-hidden">
-      {/* Middle main chat arena */}
       <ChatWindow
         messages={messages}
         isLoading={isLoading}
@@ -25,8 +24,6 @@ export default function ChatPage() {
         onClearChat={clearChat}
         onSelectSources={setSelectedSources}
       />
-
-      {/* Right panel showing contextual citations */}
       <SourcePanel sources={selectedSources} />
     </div>
   );

@@ -197,7 +197,6 @@ export default function DocumentsTable({
                       </td>
                     </tr>
 
-                    {/* Collapsible details panel */}
                     {isExpanded && (
                       <tr className="bg-background/50">
                         <td colSpan={5} className="py-4 px-6 border-t border-border">

@@ -42,7 +42,6 @@ export default function SourcePanel({ sources }: SourcePanelProps) {
                 key={idx}
                 className="bg-secondary/40 border border-border rounded-lg p-3.5 space-y-2.5 transition-all duration-200 hover:border-muted-foreground/40 animate-fade-in"
               >
-                {/* Header */}
                 <div className="flex justify-between items-start gap-1">
                   <div className="flex items-start gap-2 max-w-[70%]">
                     <FileText className="w-4.5 h-4.5 text-primary flex-shrink-0 mt-0.5" />
@@ -59,14 +58,12 @@ export default function SourcePanel({ sources }: SourcePanelProps) {
                     </div>
                   </div>
 
-                  {/* Similarity Badge */}
                   <div className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-0.5 rounded text-[10px] font-semibold">
                     <Percent className="w-3 h-3" />
                     <span>{source.similarity}%</span>
                   </div>
                 </div>
 
-                {/* Content Preview */}
                 <div className="relative">
                   <p
                     className={`text-xs text-muted-foreground font-normal leading-relaxed ${
@@ -81,7 +78,6 @@ export default function SourcePanel({ sources }: SourcePanelProps) {
                   )}
                 </div>
 
-                {/* View full chunk button */}
                 {source.content && source.content.length > 120 && (
                   <button
                     onClick={() => setActivePreview(isPreviewOpen ? null : idx)}

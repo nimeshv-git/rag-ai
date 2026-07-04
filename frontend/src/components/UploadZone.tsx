@@ -119,7 +119,6 @@ export default function UploadZone({ onUploadSuccess }: UploadZoneProps) {
         </p>
       </div>
 
-      {/* Drag & Drop Zone */}
       <div
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
@@ -167,7 +166,6 @@ export default function UploadZone({ onUploadSuccess }: UploadZoneProps) {
         )}
       </div>
 
-      {/* Split Hyperparameters Settings */}
       {status !== 'uploading' && (
         <div className="grid grid-cols-2 gap-4 pt-1">
           <div>
@@ -208,7 +206,6 @@ export default function UploadZone({ onUploadSuccess }: UploadZoneProps) {
         </div>
       )}
 
-      {/* Progress & Notification Logs */}
       {status === 'uploading' && (
         <div className="space-y-2">
           <div className="flex justify-between text-xs font-medium">
@@ -236,7 +233,7 @@ export default function UploadZone({ onUploadSuccess }: UploadZoneProps) {
       )}
 
       {status === 'success' && (
-        <div className="flex items-center gap-3 p-3.5 bg-green-500/10 border border-green-500/20 text-green-605 dark:text-green-400 rounded-lg animate-fade-in">
+        <div className="flex items-center gap-3 p-3.5 bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 rounded-lg animate-fade-in">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           <div className="text-xs">
             <span className="font-semibold block">Ingestion Complete</span>
@@ -255,7 +252,6 @@ export default function UploadZone({ onUploadSuccess }: UploadZoneProps) {
         </div>
       )}
 
-      {/* Process Button */}
       {file && status !== 'uploading' && status !== 'success' && (
         <button
           onClick={handleUpload}

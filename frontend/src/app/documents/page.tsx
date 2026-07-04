@@ -66,7 +66,6 @@ export default function DocumentsPage() {
 
   return (
     <div className="flex-1 overflow-y-auto p-8 space-y-6 bg-background text-foreground">
-      {/* Header section */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight">
@@ -78,16 +77,13 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      {/* Statistics dashboard */}
       <StatisticsCards stats={stats} isLoading={isStatsLoading} />
 
-      {/* Upload Zone & Pipeline Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
           <UploadZone onUploadSuccess={handleRefreshAll} />
         </div>
 
-        {/* Processing Pipeline Visualization Card */}
         <div className="lg:col-span-2 bg-card border border-border rounded-xl p-6 shadow-xl flex flex-col justify-between">
           <div>
             <h2 className="text-base font-semibold">
@@ -132,7 +128,6 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      {/* Documents Table */}
       <DocumentsTable
         documents={documents}
         isLoading={isDocsLoading}

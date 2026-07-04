@@ -21,24 +21,19 @@ from app.services.chroma_service import (
 from app.services.retrieval_service import retrieve_chunks
 from app.services.rag_service import ask_question
 
-# Initialize FastAPI application
 app = FastAPI(
     title="RAG Starter API",
     description="FastAPI backend starter for document ingestion and chunking",
     version="1.0.0"
 )
 
-# Configure CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # For production, restrict this to specific origins (e.g., http://localhost:3000)
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-
 
 class ChunkStats(BaseModel):
     total_characters: int = Field(
@@ -89,37 +84,20 @@ class UploadPDFResponse(BaseModel):
     )
 
 
-
 @app.get("/")
 def read_root():
-    """
-    Health check and greeting endpoint.
-    """
     return {
         "status": "online",
         "message": "Welcome to the RAG Starter API. Ingestion pipeline is ready."
     }
 
 
-# The primary PDF upload endpoint
-# 'async def' tells FastAPI to run this path operation in the asynchronous event loop.
-# It is suitable here because reading files and calling other IO operations can benefit 
-# from concurrency under high traffic.
 @app.post("/upload", response_model=UploadPDFResponse)
 async def upload_pdf(
-    # UploadFile: handles multi-part form file upload efficiently, saving larger files to disk.
     file: UploadFile = File(..., description="The PDF document to ingest and chunk"),
-    
-    # Optional parameters to control splitting behavior directly from the API query
     chunk_size: int = Query(default=1000, ge=100, le=5000, description="Max character size of each chunk"),
     chunk_overlap: int = Query(default=200, ge=0, le=1000, description="Overlap size in characters between adjacent chunks")
 ):
-    """
-    Upload a PDF document, extract its text content, split it into chunks, and store in ChromaDB.
-    
-    Returns statistical information about the chunked document.
-    """
-    # 1. Validation: ensure the uploaded file is indeed a PDF
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400, 
@@ -127,12 +105,7 @@ async def upload_pdf(
         )
         
     try:
-        # 2. Save PDF file locally
-        # 'await' suspends execution here to let the event loop process other requests 
-        # while the file bytes are being read and saved to documents/
         file_path = await save_uploaded_pdf(file)
-        
-        # 3. Extract text from the PDF using PyMuPDF helper function
         extracted_text = extract_text_from_pdf(file_path)
         
         if not extracted_text.strip():
@@ -141,17 +114,14 @@ async def upload_pdf(
                 detail="The uploaded PDF contains no extractable text."
             )
             
-        # 4. Chunk the extracted text using LangChain helper function
         chunks = chunk_text(
             text=extracted_text, 
             chunk_size=chunk_size, 
             chunk_overlap=chunk_overlap
         )
         
-# 5. Generate embeddings for each chunk
         embeddings = generate_embeddings(chunks)
 
-        # 6. Create metadata with uploaded_at timestamp
         uploaded_at = datetime.utcnow().isoformat()
         metadata = [
             {
@@ -162,14 +132,12 @@ async def upload_pdf(
             for i in range(len(chunks))
         ]
 
-        # 7. Store chunks + embeddings in ChromaDB
         add_chunks(
             chunks=chunks,
             embeddings=embeddings,
             metadata=metadata
         )
  
-        # 6. Calculate chunk statistics
         chunk_lengths = [len(chunk) for chunk in chunks]
         total_chunks = len(chunks)
         total_chars = len(extracted_text)
@@ -182,7 +150,6 @@ async def upload_pdf(
             max_chunk_size=max(chunk_lengths) if total_chunks > 0 else 0
         )
         
-        # 7. Generate a preview sample of the first 3 chunks (or fewer if total_chunks < 3)
         sample_limit = min(3, total_chunks)
         sample_chunks = chunks[:sample_limit]
         
@@ -194,7 +161,6 @@ async def upload_pdf(
         )
         
     except Exception as e:
-        # Basic error logging and propagation
         raise HTTPException(
             status_code=500,
             detail=f"An error occurred during ingestion: {str(e)}"
@@ -204,21 +170,16 @@ async def upload_pdf(
 def search(
     question: str
 ):
-
     results = retrieve_chunks(
         question=question,
         top_k=5
     )
-
     return results
 
 @app.post("/chat")
 def chat(body: dict):
-
     question = body.get("question")
-
     result = ask_question(question)
-
     return result
 
 @app.get("/documents")
@@ -286,10 +247,8 @@ def reindex_document(body: ReindexRequest):
             for i in range(len(chunks))
         ]
         
-        # Clear out old embeddings
         delete_document_chunks(filename)
         
-        # Load new ones
         add_chunks(
             chunks=chunks,
             embeddings=embeddings,

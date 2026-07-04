@@ -46,7 +46,6 @@ export default function ChatWindow({
 
   return (
     <div className="flex-1 flex flex-col h-screen bg-background text-foreground">
-      {/* Chat Window Header */}
       <div className="h-16 flex items-center justify-between px-6 border-b border-border bg-card">
         <div>
           <h2 className="font-semibold text-sm tracking-wide">
@@ -67,7 +66,6 @@ export default function ChatWindow({
         )}
       </div>
 
-      {/* Dialogue Space */}
       <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-dot-grid">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-4">
@@ -96,7 +94,6 @@ export default function ChatWindow({
                   isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'
                 }`}
               >
-                {/* Avatar */}
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold flex-shrink-0 border ${
                     isUser
@@ -107,7 +104,6 @@ export default function ChatWindow({
                   {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                 </div>
 
-                {/* Bubble */}
                 <div className="space-y-2">
                   <div
                     className={`rounded-xl px-4 py-3 text-xs leading-relaxed border ${
@@ -119,7 +115,6 @@ export default function ChatWindow({
                     <p className="whitespace-pre-wrap">{message.content}</p>
                   </div>
 
-                  {/* Sources Citations footer */}
                   {!isUser && message.sources && message.sources.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
@@ -146,7 +141,6 @@ export default function ChatWindow({
           })
         )}
 
-        {/* Loading Indicator with Typing Animation */}
         {isLoading && (
           <div className="flex gap-4 max-w-3xl mr-auto">
             <div className="w-8 h-8 rounded-lg bg-card border border-border text-foreground flex items-center justify-center flex-shrink-0">
@@ -167,7 +161,6 @@ export default function ChatWindow({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Form Panel */}
       <div className="p-4 border-t border-border bg-card">
         <form
           onSubmit={handleSend}
@@ -196,7 +189,7 @@ export default function ChatWindow({
           </div>
         </form>
         <p className="text-[10px] text-muted-foreground/60 text-center mt-2.5">
-          Copilot Studio RAG uses AI to answer questions. Verify sensitive details against
+          Neo Rag uses AI to answer questions. Verify sensitive details against
           source files.
         </p>
       </div>
