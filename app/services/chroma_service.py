@@ -1,76 +1,85 @@
+from chromadb import PersistentClient
 import uuid
-from typing import List, Dict, Any
-import chromadb
-from pathlib import Path
+# Creates/loads the database from disk
+client = PersistentClient(path="./chroma_db")
 
-# Path to persist the vector database
-CHROMA_DB_DIR = "chroma_db"
+# Creates collection if it doesn't exist
+collection = client.get_or_create_collection(
+    name="documents"
+)
 
-class ChromaService:
+
+def add_chunks(
+    chunks: list[str],
+    embeddings: list[list[float]],
+    metadata: list[dict]
+):
+
+    ids = [
+        str(uuid.uuid4())  # Unique ID per chunk
+        for _ in chunks
+    ]
+
+    collection.add(
+        ids=ids,
+        documents=chunks,
+        embeddings=embeddings,
+        metadatas=metadata
+    )
+
+def search_chunks(
+    query_embedding,
+    top_k=5
+):
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=top_k
+    )
+
+    return results
+def clear_collection():
+
+    global collection
+
+    client.delete_collection(
+        name="documents"
+    )
+
+    collection = client.get_or_create_collection(
+        name="documents"
+    )
+
+def delete_document_chunks(filename: str):
     """
-    Service to manage interactions with the ChromaDB vector database.
+    Deletes all chunks associated with a specific document source filename.
     """
-    def __init__(self, db_path: str = CHROMA_DB_DIR) -> None:
-        """
-        Initializes the ChromaDB client and sets up the collection.
-        
-        Explanation of ChromaDB initialization:
-        - PersistentClient: Instructs Chroma to store data on the disk in the specified folder
-          (chroma_db/). Without this, Chroma would run in-memory and lose data when the app stops.
-        - get_or_create_collection: Returns an existing collection by name, or creates a new one
-          if it doesn't exist yet. This prevents errors on subsequent runs.
-        - Default Embedding Function: Under the hood, if no embedding function is specified, 
-          ChromaDB automatically uses a default local embedding model (e.g., all-MiniLM-L6-v2) 
-          to generate vectors when adding documents. This ensures the collection remains searchable 
-          without manual embedding configuration.
-        """
-        # Ensure target database path exists
-        Path(db_path).mkdir(parents=True, exist_ok=True)
-        
-        # Initialize client with persistent disk-based storage
-        self.client = chromadb.PersistentClient(path=db_path)
-        
-        # Create or fetch the collection named "documents"
-        self.collection = self.client.get_or_create_collection(name="documents")
+    collection.delete(where={"source": filename})
 
-    def add_document_chunks(
-        self, 
-        chunks: List[str], 
-        source_filename: str
-    ) -> List[str]:
-        """
-        Saves document text chunks, metadata, and unique IDs to the Chroma collection.
+def get_all_documents_info() -> list[dict]:
+    """
+    Fetches all metadata from the collection and groups it by document source
+    to return a summary of indexed documents.
+    """
+    results = collection.get(include=["metadatas"])
+    metadatas = results.get("metadatas", []) or []
+    
+    docs = {}
+    for meta in metadatas:
+        if not meta:
+            continue
+        source = meta.get("source")
+        if not source:
+            continue
+        uploaded_at = meta.get("uploaded_at", "Unknown")
         
-        Args:
-          chunks (List[str]): List of split text segments.
-          source_filename (str): Name of the original PDF document.
-          
-        Returns:
-          List[str]: List of unique generated IDs for the inserted chunks.
-        """
-        if not chunks:
-            return []
-            
-        # Generate unique string IDs for each chunk
-        # ChromaDB requires a unique identifier for every record in the collection
-        ids = [f"{source_filename}_chunk_{uuid.uuid4()}" for _ in range(len(chunks))]
-        
-        # Prepare metadata dictionaries for each chunk
-        # Metadata allows filtering results during retrieval in later stages
-        metadatas: List[Dict[str, Any]] = [
-            {
-                "source": source_filename,
-                "chunk_index": idx
+        if source not in docs:
+            docs[source] = {
+                "filename": source,
+                "upload_date": uploaded_at,
+                "chunks_count": 0,
+                "status": "Indexed"
             }
-            for idx in range(len(chunks))
-        ]
+        docs[source]["chunks_count"] += 1
         
-        # Add chunks, metadata and IDs to Chroma DB
-        # ChromaDB handles vector generation automatically here using its default function
-        self.collection.add(
-            documents=chunks,
-            ids=ids,
-            metadatas=metadatas
-        )
-        
-        return ids
+    return list(docs.values())

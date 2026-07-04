@@ -29,6 +29,8 @@ env/
 .env/
 ENV/
 
+.env
+
 # Project-specific paths
 documents/*
 !documents/.gitkeep
@@ -39,3 +41,8 @@ chroma_db/
 .idea/
 *.swp
 *.swo
+
+.env.local
+documents/*
+
+CLAUDE.md
